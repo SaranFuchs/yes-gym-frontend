@@ -72,3 +72,9 @@ New work (not yet real-DB accepted):
 **Evidence:** Backend lint, build and 27 unit tests passed; frontend lint, build and 6 unit tests passed on the available Node 26.8.2 runtime. Added three guarded real MongoDB integration tests covering independent drafts and prefill, version and idempotency, cycle closure/corrections, archived/stale snapshots, deletion/sibling isolation and minor indicator exclusion. The agent's attempt at test:db:init failed (generic database availability/configuration error); new replica-set integration tests have NOT run in the agent. Owner must run `npm run test:db:init && YESGYM_RUN_INTEGRATION=true npm run test:integration` against the existing local synthetic test DB (expected seven total tests).
 
 **Open gates/limitations:** This is an implementation checkpoint, not full phase acceptance. Browser/E2E and physical-device testing, IndexedDB and conflict/reconnect/logout behavior in real browsers (including multiple browser tabs), blur-triggered sync, persistent completion retry across reload, full library/gym pagination, deletion interruption/backup reconciliation and end-to-end account deletion with new collections remain to be tested or completed. No progress charts/PRs, nutrition or weight logging UI, sample user, export/PWA or production deployment. Production configuration remains blocked. No third-party services or real accounts were provisioned.
+
+Paired 0.3.0 implementation commits:
+- Backend: 0472d18e54a0d4866bee20870f2b0a649eb074cf
+- Frontend: 50babe0f994dd9995fdb3f5c389f6da814fa87b9
+
+Both implementation commits were made locally on main. Agent push attempts returned exit 128 (Could not resolve host: github.com). Owner push is outstanding.
