@@ -1,4 +1,4 @@
-import {BrowserRouter,Navigate,Route,Routes} from 'react-router-dom'
+import {createBrowserRouter,createRoutesFromElements,RouterProvider,Navigate,Route} from 'react-router-dom'
 import {AuthProvider} from './auth/AuthProvider'
 import {ProtectedRoute} from './auth/ProtectedRoute'
 import {OnboardingRoute,ProfileRequired} from './auth/OnboardingRoute'
@@ -10,8 +10,8 @@ import {NotFoundPage,PendingPage} from './pages/DevelopmentPages'
 import {ForgotPasswordPage,VerifyEmailPage,ResetPasswordPage} from './pages/RecoveryPages'
 import {ProfilePage} from './pages/ProfilePage'
 import {GymChooser,GymPlanPage,PlanPage,ExerciseLibraryPage,DashboardPage} from './pages/GymPages'
-export default function App(){
-  return <BrowserRouter><AuthProvider><Routes>
+import {WorkoutRecordPage,WorkoutHistoryPage,WorkoutEditPage} from './pages/WorkoutPages'
+const router=createBrowserRouter(createRoutesFromElements(<>
     <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/register" element={<InvitePage/>}/>
@@ -33,10 +33,13 @@ export default function App(){
         <Route path="/workout/new" element={<PlanPage create/>}/>
         <Route path="/workout/:gymId" element={<GymPlanPage/>}/>
         <Route path="/workout/:gymId/plan" element={<PlanPage/>}/>
+        <Route path="/workout/:gymId/record" element={<WorkoutRecordPage/>}/>
+        <Route path="/workout/:gymId/history" element={<WorkoutHistoryPage/>}/>
+        <Route path="/workout/:gymId/history/:sessionId/edit" element={<WorkoutEditPage/>}/>
         <Route path="/nutrition/*" element={<PendingPage title="Nutrition" capability="nutrition"/>}/>
         <Route path="/bodyweight" element={<PendingPage title="Bodyweight" capability="bodyweight"/>}/>
       </Route>
     </Route></Route>
     <Route path="*" element={<NotFoundPage/>}/>
-  </Routes></AuthProvider></BrowserRouter>
-}
+  </>))
+export default function App(){return <AuthProvider><RouterProvider router={router}/></AuthProvider>}

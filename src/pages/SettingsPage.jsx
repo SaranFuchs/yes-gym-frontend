@@ -1,3 +1,4 @@
+import {discardOwnerPending} from '../utils/pendingWorkouts'
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {useAuth} from '../auth/context'
@@ -35,6 +36,7 @@ export function SettingsPage(){
       if(path.endsWith('change-password')&&fields.newPassword!==fields.confirmPassword)throw new Error('Passwords do not match.')
       if(path.endsWith('/delete')&&!window.confirm('Permanently delete this account and its active data?'))return
       await api(path,{method:'POST',body:fields})
+      if(path.endsWith('/delete'))await discardOwnerPending(user.id).catch(()=>{})
       if(path.endsWith('change-password')||path.endsWith('/delete'))clear()
       else setMessage('Request received. Check the new email address for a verification link.')
     }catch(e){setError(e.message)}finally{setBusy(false)}

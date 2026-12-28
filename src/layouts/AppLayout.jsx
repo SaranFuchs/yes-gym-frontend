@@ -17,7 +17,7 @@ export function AppLayout(){
   ]
   const signOut=async()=>{
     setBusy(true);setError('')
-    try {await logout();navigate('/login',{replace:true})}
+    try {if(await logout())navigate('/login',{replace:true})}
     catch(e){setError(e.message)}
     finally{setBusy(false)}
   }

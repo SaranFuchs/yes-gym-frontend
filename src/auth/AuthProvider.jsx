@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
+import {listPending,discardOwnerPending} from '../utils/pendingWorkouts'
 import {AuthContext} from './context'
 import {api,onUnauthorized,setSessionCsrf} from '../api/http'
 export function AuthProvider({children}) {
@@ -44,8 +45,14 @@ export function AuthProvider({children}) {
     return value
   }
   const logout=async()=>{
+    const owner=session?.user?.id
+    let pending=[]
+    try{if(owner)pending=await listPending(owner)}catch{if(!window.confirm('Local pending edits could not be checked. Log out anyway?'))return false}
+    if(pending.length&&!window.confirm('Logging out will discard unsynced workout edits on this device. Continue?'))return false
     await api('/auth/logout',{method:'POST',body:{}})
+    if(owner)await discardOwnerPending(owner).catch(()=>{})
     clear()
+    return true
   }
   return <AuthContext.Provider value={{session,user:session?.user,capabilities:session?.capabilities,onboarding:session?.onboarding,loading,error,login,logout,refresh,clear}}>{children}</AuthContext.Provider>
 }

@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import {Link,Navigate,useNavigate,useParams} from 'react-router-dom'
 import {api} from '../api/http'
 import {useAuth} from '../auth/context'
@@ -6,10 +6,12 @@ import {useApiData} from '../hooks/useApiData'
 import {LoadingState,ErrorState} from '../components/common/States'
 import {ExerciseCreator,PlanEditor} from '../components/workout/PlanEditor'
 import {newPlan,planForm,planPayload,useRequestKey} from '../components/workout/planForm'
+import {discardOwnerPending,listPending} from '../utils/pendingWorkouts'
+import {statusLabel,todayIn} from '../components/workout/workoutForm'
 import {fromKg,loadUnit} from '../utils/units'
 import styles from './GymPage.module.css'
 export function GymChooser({onboarding=false}){
-  const gyms=useApiData('/me/gyms?status=all&limit=100'),navigate=useNavigate()
+  const gyms=useApiData('/me/gyms?status=all&limit=100'),navigate=useNavigate(),{user}=useAuth()
   const [error,setError]=useState(''),[busy,setBusy]=useState(false)
   async function select(gym){
     setBusy(true);setError('')
@@ -23,26 +25,27 @@ export function GymChooser({onboarding=false}){
   }
   function rename(gym){const name=window.prompt('New gym name',gym.name);if(name?.trim())edit(gym,{name})}
   async function remove(gym){
-    const name=window.prompt('Permanently delete '+gym.name+' and its plan? Type the exact name to continue.')
+    const name=window.prompt('Permanently delete '+gym.name+' — '+gym.sessionCount+' completed workouts, its plan, cycles'+(gym.hasDraft?' and unfinished draft':'')+'? Type the exact name to continue.')
     if(name!==gym.name||!window.confirm('Delete '+gym.name+' permanently? This does not remove your shared exercise library.'))return
     setBusy(true);setError('')
-    try{await api('/me/gyms/'+gym.id,{method:'DELETE',body:{confirm:true,confirmationName:name},version:gym.version});gyms.reload()}
+    try{await api('/me/gyms/'+gym.id,{method:'DELETE',body:{confirm:true,confirmationName:name},version:gym.version});await discardOwnerPending(user.id,gym.id).catch(()=>{});gyms.reload()}
     catch(e){setError(e.message)}finally{setBusy(false)}
   }
   if(gyms.loading)return <LoadingState/>
   if(gyms.error)return <ErrorState message={gyms.error} onRetry={gyms.reload}/>
   const active=gyms.data.items.filter(g=>g.status==='active'),archived=gyms.data.items.filter(g=>g.status==='archived')
   const card=gym=><article className="card form-stack" key={gym.id}>
-    <div><h2>{gym.name}</h2><p className="muted">{gym.dayCount} day split · Cycle {gym.cycleNumber}{gym.id===gyms.data.lastGymId?' · Last selected':''}</p></div>
+    <div><h2>{gym.name}</h2><p className="muted">{gym.dayCount} day split · Cycle {gym.cycleNumber} · {gym.sessionCount} workouts{gym.hasDraft?' · Unfinished workout':''}{gym.id===gyms.data.lastGymId?' · Last selected':''}</p></div>
     <button type="button" className="button button-primary" disabled={busy} onClick={()=>select(gym)}>{gym.status==='active'?'Choose gym':'View archived gym'}</button>
     <div className="profile-actions"><button className="button button-secondary" disabled={busy} onClick={()=>rename(gym)}>Rename</button>
-      {gym.status==='active'?<button className="button button-secondary" disabled={busy} onClick={()=>{if(window.confirm('Archive this gym? Its plan and workout records will be read-only until restored.'))edit(gym,{status:'archived',confirm:true})}}>Archive</button>:<button className="button button-secondary" disabled={busy} onClick={()=>edit(gym,{status:'active'})}>Restore</button>}
+      {gym.status==='active'?<button className="button button-secondary" disabled={busy} onClick={()=>{if(window.confirm('Archive this gym? Its plan, workouts and any unfinished draft will be read-only until restored. Unsynced edits stay pending on this device.'))edit(gym,{status:'archived',confirm:true})}}>Archive</button>:<button className="button button-secondary" disabled={busy} onClick={()=>edit(gym,{status:'active'})}>Restore</button>}
       <button className="button button-danger" disabled={busy} onClick={()=>remove(gym)}>Delete permanently</button></div>
   </article>
   return <div className="page-stack">
     <header className="page-header"><div><h1>{onboarding?'Create your first gym':'Workout'}</h1><p>Choose a gym, then choose any day.</p></div><Link className="button button-primary" to={onboarding?'/onboarding/plan':'/workout/new'}>{onboarding?'Create my first gym':'Create gym'}</Link></header>
     {onboarding&&<section className="card"><p>Give each gym its own workout plan. You can do the days in any order. Each gym tracks workouts and progress separately. You can reuse exercises anywhere.</p></section>}
     {error&&<ErrorState message={error}/>}
+    {gyms.data.deletions?.length>0&&<section className="card form-stack"><h2>Gym deletion in progress</h2><p>{gyms.data.deletions.length} confirmed deletion operation(s) are awaiting cleanup. Their workouts are no longer accessible. If cleanup is interrupted, the owner can resume it.</p><button className="button button-secondary" onClick={gyms.reload}>Refresh deletion status</button></section>}
     {!active.length&&<section className="card"><h2>Choose a gym</h2><p>Create or restore a gym to get started.</p></section>}
     <div className="two-column">{active.map(card)}</div>
     {archived.length>0&&<><h2>Archived gyms</h2><div className="two-column">{archived.map(card)}</div></>}
@@ -50,17 +53,44 @@ export function GymChooser({onboarding=false}){
   </div>
 }
 export function GymPlanPage(){
-  const {gymId}=useParams(),plan=useApiData('/me/gyms/'+gymId+'/workout-plan'),{user}=useAuth()
-  if(plan.loading)return <LoadingState/>
-  if(plan.error)return <ErrorState message={plan.error} onRetry={plan.reload}/>
+  const {gymId}=useParams(),plan=useApiData('/me/gyms/'+gymId+'/workout-plan'),{user}=useAuth(),navigate=useNavigate(),key=useRequestKey()
+  const draft=useApiData('/me/gyms/'+gymId+'/workout-draft')
+  const [busy,setBusy]=useState(false),[error,setError]=useState('')
+  const path='/me/gyms/'+gymId+'/workout-draft',record='/workout/'+gymId+'/record'
+  useEffect(()=>{
+    if(plan.errorStatus===404||draft.errorStatus===404){
+      discardOwnerPending(user.id,gymId).catch(()=>{}).finally(()=>navigate('/workout',{replace:true}))
+    }
+  },[plan.errorStatus,draft.errorStatus,user.id,gymId,navigate])
+  async function start(day){
+    setBusy(true);setError('')
+    try{
+      if(draft.data.draft){
+        if(draft.data.draft.dayId===day.dayId){navigate(record);return}
+        if(!window.confirm('A different workout is unfinished here. Discard it and start '+day.name+'? Cancel to keep and resume it.'))return
+        const pending=await listPending(user.id,gymId).catch(()=>[])
+        if(pending.length&&!window.confirm('Also discard unsynced edits for this gym?'))return
+        await api(path,{method:'DELETE',body:{draftId:draft.data.draft.id},version:draft.data.draft.version})
+        await discardOwnerPending(user.id,gymId).catch(()=>{})
+      }
+      const input={workoutDayId:day.dayId,completionDate:todayIn(user.timeZone)}
+      await api(path,{method:'POST',body:input,idempotencyKey:key(input)})
+      navigate(record)
+    }catch(e){setError(e.message);draft.reload()}finally{setBusy(false)}
+  }
+  if(plan.loading||draft.loading)return <LoadingState/>
+  if(plan.error||draft.error)return <ErrorState message={plan.error||draft.error} onRetry={()=>{plan.reload();draft.reload()}}/>
   const data=plan.data
   return <div className="page-stack">
     <header className="page-header"><div><h1>{data.gymName}</h1><p>Cycle {data.cycleNumber} · {data.completedDayIds.length} of {data.days.length} days complete{data.status==='archived'?' · Archived':''}</p></div><Link className="button button-secondary" to="/workout">Change gym</Link></header>
+    {error&&<ErrorState message={error}/>}
+    <Link className="button button-secondary" to={'/workout/'+gymId+'/history'}>Workout history</Link>
+    {draft.data.draft&&<Link className="button button-primary" to={record}>{data.status==='active'?'Resume ':'View unfinished '}{draft.data.draft.dayName}</Link>}
     {data.status==='active'&&<Link className="button button-secondary" to={'/workout/'+gymId+'/plan'}>Edit plan</Link>}
     {data.days.map(day=><section className="card" key={day.dayId}>
       <p className="eyebrow">Day {day.dayNumber} · {data.completedDayIds.includes(day.dayId)?'Completed':data.suggestedDayId===day.dayId?'Next suggested':'Pending'}</p><h2>{day.name}</h2>
-      <div className="plan-slot-list">{day.exercises.map(slot=><div className="session-row" key={slot.slotId}><div><strong>{slot.exercise?.displayName??'Unavailable exercise'}</strong>{slot.notes&&<p className="muted">{slot.notes}</p>}</div><span>{slot.targetSets??'–'} × {slot.targetReps??'–'}{slot.targetLoadKg!==null?' · '+fromKg(slot.targetLoadKg,user.units)+' '+loadUnit(user.units)+(slot.exercise?.loadConvention?.startsWith('dumbbell')?' per dumbbell':''):''}</span></div>)}</div>
-      <p className="muted">Workout recording is not yet available in this development build.</p>
+      <div className="plan-slot-list">{day.exercises.map(slot=><div className="session-row" key={slot.slotId}><div><strong>{slot.exercise?.displayName??'Unavailable exercise'}</strong>{slot.notes&&<p className="muted">{slot.notes}</p>}{slot.indicator&&<p className="muted">{statusLabel(slot.indicator.status)} · {slot.indicator.completionDate} · original target {slot.indicator.targetSnapshot.targetSets} × {slot.indicator.targetSnapshot.targetReps}{slot.indicator.targetSnapshot.targetLoadKg!==null?' · '+fromKg(slot.indicator.targetSnapshot.targetLoadKg,user.units)+' '+loadUnit(user.units):''}</p>}</div><span>{slot.targetSets??'–'} × {slot.targetReps??'–'}{slot.targetLoadKg!==null?' · '+fromKg(slot.targetLoadKg,user.units)+' '+loadUnit(user.units)+(slot.exercise?.loadConvention?.startsWith('dumbbell')?' per dumbbell':''):''}</span></div>)}</div>
+      {data.status==='active'&&<button type="button" className="button button-primary" disabled={busy} onClick={()=>start(day)}>{draft.data.draft?.dayId===day.dayId?'Resume workout':'Start workout'}</button>}
     </section>)}
   </div>
 }
