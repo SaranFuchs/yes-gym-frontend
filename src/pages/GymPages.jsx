@@ -85,6 +85,7 @@ export function GymPlanPage(){
     <header className="page-header"><div><h1>{data.gymName}</h1><p>Cycle {data.cycleNumber} · {data.completedDayIds.length} of {data.days.length} days complete{data.status==='archived'?' · Archived':''}</p></div><Link className="button button-secondary" to="/workout">Change gym</Link></header>
     {error&&<ErrorState message={error}/>}
     <Link className="button button-secondary" to={'/workout/'+gymId+'/history'}>Workout history</Link>
+    <Link className="button button-secondary" to={'/workout/'+gymId+'/progress'}>Exercise progress</Link>
     {draft.data.draft&&<Link className="button button-primary" to={record}>{data.status==='active'?'Resume ':'View unfinished '}{draft.data.draft.dayName}</Link>}
     {data.status==='active'&&<Link className="button button-secondary" to={'/workout/'+gymId+'/plan'}>Edit plan</Link>}
     {data.days.map(day=><section className="card" key={day.dayId}>
@@ -163,8 +164,9 @@ export function DashboardPage(){
   const {user}=useAuth(),data=useApiData('/me/dashboard')
   if(data.loading)return <LoadingState/>
   if(data.error)return <ErrorState message={data.error} onRetry={data.reload}/>
-  const gym=data.data.gym
+  const {gym,nutrition}=data.data
   return <div className="page-stack"><header className="page-header"><div><h1>Ready, {user.name.split(' ')[0]}?</h1><p>Today's overview</p></div></header>
-    <Link to="/workout" className={styles.actionCard}><div><p className="eyebrow">Workout</p><h2>{gym?gym.name:'Choose a gym'}</h2><p>{gym?'Cycle '+gym.cycleNumber+' · '+gym.completedDayIds.length+' of '+gym.dayCount+' days complete':'Create, restore or select a gym.'}</p></div></Link>
+    <Link to="/workout" className={styles.actionCard}><div><p className="eyebrow">Workout</p><h2>{gym?gym.name:'Choose a gym'}</h2><p>{gym?'Cycle '+gym.cycleNumber+' · '+gym.completedDayIds.length+' of '+gym.dayCount+' days complete':'Create, restore or select a gym.'}</p>{gym?.suggestedDayName&&<p>Suggested next day: {gym.suggestedDayName}</p>}</div></Link>
+    {nutrition&&<Link to="/nutrition" className={styles.actionCard}><div><p className="eyebrow">Nutrition · {nutrition.date}</p><h2>Today's recorded intake</h2>{nutrition.totals?<><p>{nutrition.totals.calories} kcal{nutrition.targets.calories!=null?' / '+nutrition.targets.calories+' kcal selected target':''}</p><p>{nutrition.totals.proteinGrams} g protein{nutrition.targets.proteinGrams!=null?' / '+nutrition.targets.proteinGrams+' g selected target':''}</p><p>{nutrition.complete?'Complete log':'Incomplete log'}</p></>:<p>No entries recorded today.</p>}</div></Link>}
   </div>
 }

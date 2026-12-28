@@ -98,10 +98,11 @@ export function WorkoutHistoryPage(){
   const data=list.data
   return <div className="page-stack">
     <header className="page-header"><div><h1>Workout history</h1><p>{data.gymName}{data.status==='archived'?' · Archived':''}</p></div><Link className="button button-secondary" to={gymLink(gymId)}>Back to gym</Link></header>
+    <Link className="button button-secondary" to={gymLink(gymId)+'/progress'+(exerciseId?'?exerciseId='+exerciseId:'')}>Exercise progress</Link>
     <section className="card form-stack"><label>Date range<select value={range} disabled={busy} onChange={e=>{reset();setRange(e.target.value)}}>{[['all','All time'],['7d','Last 7 days'],['30d','Last 30 days'],['90d','Last 90 days'],['1y','Last year']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label>Exercise<select value={exerciseId} disabled={busy} onChange={e=>{reset();setExerciseId(e.target.value)}}><option value="">All exercises</option>{library.data.items.map(e=><option key={e.id} value={e.id}>{e.displayName}</option>)}</select></label></section>
     {error&&<ErrorState message={error}/>}
     {!data.items.length&&<section className="card"><h2>No workouts in this range</h2><p>Completed workouts for this gym appear here.</p></section>}
-    {[...data.items,...extra].map(row=><article className="card form-stack" key={row.id}><h2>{row.dayName}</h2><WorkoutSummary workout={row} units={user.units}/>{data.status==='active'&&<div className="profile-actions"><Link className="button button-secondary" to={gymLink(gymId)+'/history/'+row.id+'/edit'}>Edit workout</Link><button className="button button-danger" disabled={busy} onClick={()=>remove(row)}>Delete workout</button></div>}</article>)}
+    {[...data.items,...extra].map(row=><article className="card form-stack" key={row.id}><h2><Link to={gymLink(gymId)+'/history/'+row.id}>{row.dayName}</Link></h2><WorkoutSummary workout={row} units={user.units}/>{data.status==='active'&&<div className="profile-actions"><Link className="button button-secondary" to={gymLink(gymId)+'/history/'+row.id+'/edit'}>Edit workout</Link><button className="button button-danger" disabled={busy} onClick={()=>remove(row)}>Delete workout</button></div>}</article>)}
     {cursor!=='end'&&(cursor||data.nextCursor)&&<button className="button button-secondary" onClick={more} disabled={busy}>Load more</button>}
     {capabilities.adultProgression&&<p className="muted">Indicators compare the saved sets with their original targets, not a recommendation to change loads automatically.</p>}
   </div>

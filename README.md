@@ -2,7 +2,7 @@
 
 React + Vite client for the paired Yes Gym API. Uses the owner's approved FitTrack CSS design tokens and responsive page/layout patterns, without trainer roles, public sign-up, demo credentials or coaching screens.
 
-**Implementation milestone 0.4.0 — not a complete application.** Account, profile, gym/workout recording and history, adult-gated food logs/templates/completion, and bodyweight logging/history are connected to the backend. Progress charts, export and production acceptance remain incomplete. The existing sample user uses normal login.
+**Implementation milestone 0.5.0 — not a complete production application.** Account/profile, gym/workout recording and history, adult-gated nutrition/bodyweight, gym-specific exercise progress, aligned tracking graphs, dashboard summary and private CSV ZIP export are connected to the backend. The existing sample user uses normal login. Responsive PWA work, live browser verification and production acceptance remain pending. The charts use a dependency-free responsive SVG renderer with selectable points and paginated textual tables because Recharts was not cached and npm registry access was blocked; review this implementation deviation in the release report.
 
 The normative requirements package is at [docs/spec-v1.1/README.md](docs/spec-v1.1/README.md).
 

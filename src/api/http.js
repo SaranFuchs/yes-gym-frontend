@@ -32,3 +32,19 @@ export async function api(path, { method='GET', body, version, idempotencyKey, s
   }
   return result.data
 }
+export async function downloadExport(){
+  let response
+  try{response=await fetch('/api/v1/me/export',{credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/zip'}})}
+  catch{throw new ApiError('Connection unavailable. Check your connection and retry.')}
+  if(response.status===401){setSessionCsrf(null);unauthorizedHandler?.()}
+  if(!response.ok){
+    const result=await response.json().catch(()=>null)
+    throw new ApiError(result?.error?.message??'Unable to export data.',response.status,result?.error?.code)
+  }
+  if(!response.headers.get('content-type')?.startsWith('application/zip'))throw new ApiError('Unexpected export format.')
+  const filename=response.headers.get('content-disposition')?.match(/filename="(yes-gym-data-\d{4}-\d{2}-\d{2}\.zip)"/)?.[1]??'yes-gym-data.zip'
+  const url=URL.createObjectURL(await response.blob())
+  const link=document.createElement('a')
+  link.href=url;link.download=filename;document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+}

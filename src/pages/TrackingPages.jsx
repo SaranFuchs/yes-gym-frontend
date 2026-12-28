@@ -7,6 +7,7 @@ import {LoadingState,ErrorState} from '../components/common/States'
 import {todayIn} from '../components/workout/workoutForm'
 import {fromKg,loadUnit} from '../utils/units'
 import styles from './TrackingPages.module.css'
+import {TrackingAnalytics} from '../components/progress/TrackingAnalytics'
 import {numericOrNull,canonicalWeight,createRequestKeyState} from '../utils/trackingForm.js'
 
 const npath='/me/nutrition'
@@ -235,12 +236,13 @@ function BodyweightContent({user}){
   const [cursor,setCursor]=useState(''),[editing,setEditing]=useState(null),[preview,setPreview]=useState(null),[stale,setStale]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
   const data=useApiData(wpath+'?limit=25'+(cursor?'&cursor='+cursor:''))
   const profile=useApiData('/me/profile')
+  const [graphRevision,setGraphRevision]=useState(0)
   const summary=profile.data?.summary
   const acceptedStale=summary?.maintenance!=null&&(!profile.data?.latestWeight||summary.maintenancePreview?.changed||!summary.maintenancePreview)
   function saved(result){
     setEditing(null);setCursor('');setPreview(result.maintenancePreview??null);setStale(result.maintenanceStale);setError('')
     setMessage(result.disabledTargets?'Measurement saved. Previously selected targets are now unavailable and need review.':'Measurement saved.')
-    data.reload();profile.reload()
+    data.reload();profile.reload();setGraphRevision(v=>v+1)
   }
   async function remove(row){
     if(!window.confirm('Delete the measurement for '+row.logDate+'?'))return
@@ -252,7 +254,7 @@ function BodyweightContent({user}){
     setBusy(true);setError('')
     try{
       await api('/me/calculations/'+(apply?'accept':'dismiss'),{method:'POST',body:apply?{candidateId:preview.candidateId,expectedInputsVersion:preview.expectedInputsVersion}:{candidateId:preview.candidateId}})
-      setPreview(null);setStale(!apply);setMessage(apply?'Maintenance estimate accepted. Review your optional targets separately.':'Previous estimate kept. Your measurement was saved.');profile.reload()
+      setPreview(null);setStale(!apply);setMessage(apply?'Maintenance estimate accepted. Review your optional targets separately.':'Previous estimate kept. Your measurement was saved.');profile.reload();setGraphRevision(v=>v+1)
     }catch(e){setError(e.message);if(e.status===409){setPreview(null);profile.reload()}}finally{setBusy(false)}
   }
   return <div className="page-stack">
@@ -268,6 +270,7 @@ function BodyweightContent({user}){
       <div className="profile-actions"><button className="button button-primary" disabled={busy} onClick={()=>review(true)}>Apply estimate</button><button className="button button-secondary" disabled={busy} onClick={()=>review(false)}>Keep current</button></div>
     </section>}
     <WeightForm key={editing?.id??'new'} row={editing} today={today} units={units} onSaved={saved} onCancel={()=>setEditing(null)}/>
+    <TrackingAnalytics units={units} revision={graphRevision}/>
     <h2>Measurement history</h2>
     {data.loading?<LoadingState/>:data.error?<ErrorState message={data.error} onRetry={data.reload}/>:<>
       {!data.data.items.length&&<section className="card"><p>No measurements to display.</p></section>}

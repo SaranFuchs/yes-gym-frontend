@@ -11,6 +11,7 @@ import {ForgotPasswordPage,VerifyEmailPage,ResetPasswordPage} from './pages/Reco
 import {ProfilePage} from './pages/ProfilePage'
 import {GymChooser,GymPlanPage,PlanPage,ExerciseLibraryPage,DashboardPage} from './pages/GymPages'
 import {WorkoutRecordPage,WorkoutHistoryPage,WorkoutEditPage} from './pages/WorkoutPages'
+import {ExerciseProgressPage,WorkoutDetailPage} from './pages/ProgressPages'
 import {NutritionPage,BodyweightPage} from './pages/TrackingPages'
 const router=createBrowserRouter(createRoutesFromElements(<>
     <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
@@ -36,6 +37,8 @@ const router=createBrowserRouter(createRoutesFromElements(<>
         <Route path="/workout/:gymId/plan" element={<PlanPage/>}/>
         <Route path="/workout/:gymId/record" element={<WorkoutRecordPage/>}/>
         <Route path="/workout/:gymId/history" element={<WorkoutHistoryPage/>}/>
+        <Route path="/workout/:gymId/progress" element={<ExerciseProgressPage/>}/>
+        <Route path="/workout/:gymId/history/:sessionId" element={<WorkoutDetailPage/>}/>
         <Route path="/workout/:gymId/history/:sessionId/edit" element={<WorkoutEditPage/>}/>
         <Route path="/nutrition/*" element={<NutritionPage/>}/>
         <Route path="/bodyweight" element={<BodyweightPage/>}/>
