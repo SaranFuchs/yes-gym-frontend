@@ -22,7 +22,7 @@ export function ProgressChart({points,start,end,series,unit,label,selected,onSel
   const y=v=>top+(max-v)/(max-min)*(height-top-bottom)
   const index=points.indexOf(selected)
   return <div ref={ref} className={styles.chart}>
-    <ul className={styles.legend}>{series.map(s=><li key={s.name}><span className={styles.swatch} style={{background:s.color}}/>{s.name}</li>)}</ul>
+    <ul className={styles.legend}>{series.map(s=><li key={s.name}><span aria-hidden="true" className={styles.swatch} style={{'--swatch-color':s.color}} data-dashed={Boolean(s.dashed)} data-markers-only={Boolean(s.markersOnly)} data-markers={s.markers!==false||Boolean(s.step)} data-hollow={Boolean(s.hollow)}/>{s.name}</li>)}</ul>
     {empty?<div className={styles.empty}>No recorded values in this range.</div>:<svg width="100%" height={height} viewBox={'0 0 '+width+' '+height} role="img" aria-label={label+' in '+unit+'. Use the point selector or data table below to inspect individual values.'}>
       {Array.from({length:5},(_,i)=>{const v=min+(max-min)*i/4,py=y(v);return <g key={i}><line x1={left} x2={width-right} y1={py} y2={py} stroke="#ddd"/><text x={left-6} y={py+4} textAnchor="end">{format(v)}</text></g>})}
       <text x={left} y={height-8} textAnchor="start">{start}</text>

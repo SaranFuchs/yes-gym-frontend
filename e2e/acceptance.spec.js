@@ -29,6 +29,8 @@ test('isolated normal login, three gyms, graphs, ZIP, viewport and private-cache
       await page.setViewportSize({width,height})
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(1)
+      await expect(page.getByRole('button',{name:'Log out',exact:true})).toBeInViewport({ratio:1})
+      await expect(page.getByRole('navigation',{name:width<768?'Mobile navigation':'Main navigation',exact:true})).toBeInViewport({ratio:1})
       await page.screenshot({path:info.outputPath('bodyweight-'+width+'x'+height+'.png'),fullPage:true})
     }
   }

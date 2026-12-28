@@ -37,4 +37,14 @@
   .mobileHeader,.content,.bottomNav { padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right)); }
   .bottomNav { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
 }
-@media (min-width:768px) and (max-height:500px) { .sidebar { position:sticky; } .profile { margin:.5rem 0; padding:.5rem 0; } }
+/* Keep all five destinations and sign-out within a typical phone landscape
+   viewport without sacrificing 44px targets; shorter screens can still scroll. */
+@media (min-width:768px) and (max-height:500px) {
+  .sidebar { padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); }
+  .brand { padding:.1rem .35rem; gap:.55rem; }
+  .brandMark { width:32px; height:32px; flex-shrink:0; }
+  .profile { margin:.2rem 0; padding:.2rem 0; gap:.55rem; }
+  .profile > span { width:26px; height:26px; flex-shrink:0; }
+  .sidebar nav { gap:.15rem; }
+  .sidebar nav a,.logout { min-height:44px; padding:.45rem .8rem; flex-shrink:0; }
+}

@@ -3,14 +3,20 @@
 .chart svg text { font-size:11px; fill:#464646; font-variant-numeric:tabular-nums; }
 .legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; padding:0; list-style:none; font-size:.85rem; }
 .legend li { display:flex; gap:.4rem; align-items:center; }
-.swatch { width:18px; height:4px; display:inline-block; }
+/* Match the actual chart strokes and markers, including hollow incomplete logs. */
+.swatch { width:18px; height:12px; display:inline-flex; flex:none; position:relative; align-items:center; justify-content:center; }
+.swatch::before { content:''; width:100%; border-top:2px solid var(--swatch-color); }
+.swatch[data-dashed='true']::before { border-top-style:dashed; }
+.swatch[data-markers-only='true']::before { display:none; }
+.swatch[data-markers='true']::after { content:''; position:absolute; width:7px; height:7px; border:1.5px solid var(--swatch-color); border-radius:50%; background:var(--swatch-color); }
+.swatch[data-hollow='true']::after { background:#fff; }
 .empty { min-height:180px; display:grid; place-content:center; text-align:center; color:var(--color-muted); }
 .details summary { min-height:44px; display:list-item; padding:.75rem 0; cursor:pointer; font-weight:600; }
 .tableWrap { overflow-x:auto; max-width:100%; }
 .tableWrap table { width:100%; border-collapse:collapse; font-size:.85rem; }
 .tableWrap th,.tableWrap td { border-bottom:1px solid var(--color-border); padding:.65rem .4rem; text-align:left; white-space:normal; }
 .tableWrap th { color:var(--color-muted); font-weight:600; }
-.summaryGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:.7rem; }
+.summaryGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)); gap:.7rem; }
 .summaryGrid div { border:1px solid var(--color-border); padding:.7rem; min-width:0; overflow-wrap:anywhere; }
 .summaryGrid dt { color:var(--color-muted); font-size:.84rem; }
 .summaryGrid dd { margin:0; font-weight:700; }
