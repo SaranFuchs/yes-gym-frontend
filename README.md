@@ -8,7 +8,7 @@ The normative requirements package is at [docs/spec-v1.1/README.md](docs/spec-v1
 
 ## Start locally
 
-Use Node 22 LTS (22.12+ within 22.x); dependencies are pinned in package-lock.json.
+Use Node 22 LTS (22.13+ within 22.x); dependencies are pinned in package-lock.json.
 
 ```bash
 npm ci
