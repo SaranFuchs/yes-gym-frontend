@@ -7,6 +7,7 @@ export function AuthProvider({children}) {
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
   const generation=useRef(0)
+  const channel=useRef(null)
   const clear=useCallback(()=>{
     generation.current+=1; setSessionCsrf(null);setSession(null);setLoading(false)
   },[])
@@ -38,10 +39,21 @@ export function AuthProvider({children}) {
     const unsubscribe=onUnauthorized(clear)
     return ()=>{controller.abort();unsubscribe()}
   },[apply,clear])
+  useEffect(()=>{
+    const bus=typeof BroadcastChannel==='function'?new BroadcastChannel('yes-gym-session'):null
+    channel.current=bus
+    const update=()=>{void refresh()}
+    if(bus)bus.onmessage=update
+    const hide=event=>{if(event.persisted)document.getElementById('root').style.visibility='hidden'}
+    const show=event=>{if(event.persisted)void refresh().finally(()=>requestAnimationFrame(()=>{document.getElementById('root').style.visibility=''}))}
+    window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show)
+    return()=>{bus?.close();channel.current=null;window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',show)}
+  },[refresh])
+  const notify=()=>channel.current?.postMessage('session-changed')
   const login=async(input)=>{
     const current=++generation.current
     const value=await api('/auth/login',{method:'POST',body:input,publicRequest:true})
-    if(current===generation.current) apply(value)
+    if(current===generation.current) {apply(value);notify()}
     return value
   }
   const logout=async()=>{
@@ -51,8 +63,8 @@ export function AuthProvider({children}) {
     if(pending.length&&!window.confirm('Logging out will discard unsynced workout edits on this device. Continue?'))return false
     await api('/auth/logout',{method:'POST',body:{}})
     if(owner)await discardOwnerPending(owner).catch(()=>{})
-    clear()
+    clear();notify()
     return true
   }
-  return <AuthContext.Provider value={{session,user:session?.user,capabilities:session?.capabilities,onboarding:session?.onboarding,loading,error,login,logout,refresh,clear}}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{session,user:session?.user,capabilities:session?.capabilities,onboarding:session?.onboarding,loading,error,login,logout,refresh,clear:()=>{clear();notify()}}}>{children}</AuthContext.Provider>
 }

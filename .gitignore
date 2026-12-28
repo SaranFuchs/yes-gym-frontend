@@ -9,3 +9,6 @@ test-results/
 .DS_Store
 *.log
 .vercel/
+
+# Generated per deployment with the actual approved backend origin.
+vercel.json

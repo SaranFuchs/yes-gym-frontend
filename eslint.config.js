@@ -10,5 +10,6 @@ export default defineConfig([
     extends:[js.configs.recommended,reactHooks.configs.flat.recommended,reactRefresh.configs.vite],
     languageOptions:{globals:globals.browser,parserOptions:{ecmaFeatures:{jsx:true}}}
   },
-  { files:['*.js','tests/**/*.js'],extends:[js.configs.recommended],languageOptions:{globals:globals.node} }
+  { files:['*.js','tests/**/*.js','scripts/**/*.js','e2e/**/*.js'],extends:[js.configs.recommended],languageOptions:{globals:globals.node} },
+  {files:['e2e/**/*.js'],languageOptions:{globals:{...globals.node,...globals.browser}}}
 ])

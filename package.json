@@ -1,14 +1,16 @@
 {
   "name": "yes-gym-frontend",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "configure:vercel": "node scripts/configure-vercel.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "1.46.0",

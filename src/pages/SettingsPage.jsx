@@ -1,3 +1,4 @@
+import {InstallApp} from '../components/common/InstallApp'
 import {discardOwnerPending} from '../utils/pendingWorkouts'
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
@@ -98,6 +99,7 @@ export function SettingsPage(){
       <div className="session-list">{sessions.map(s=><div className="session-row" key={s.id}><div><strong>{s.current?'This device':s.deviceLabel}</strong><p className="muted">Signed in {new Date(s.issuedAt).toLocaleString()}</p></div><button className="button button-secondary" disabled={busy} onClick={()=>revoke(s.id)}>Revoke</button></div>)}</div>
       <button className="button button-secondary" onClick={revokeOthers} disabled={busy||sessions.length<2}>Sign out other devices</button>
     </section>
+    <InstallApp/>
     <section className="card form-stack"><h2>Export my data</h2><p>Download your permitted records as CSV files in a ZIP. Keep the file private; deleting your account will not remove copies you have downloaded.</p><button className="button button-secondary" disabled={busy} onClick={exportOwn}>Download CSV ZIP</button></section>
     <section className="card"><h2>Delete account</h2><p>Permanent live-data deletion. Encrypted backups may retain records until their retention period expires.</p><form className="form-stack" onSubmit={e=>credentialChange(e,'/me/account/delete')}>
       <label>Current password<input type="password" name="currentPassword" autoComplete="current-password" required/></label>

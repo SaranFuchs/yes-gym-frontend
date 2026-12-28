@@ -1,13 +1,15 @@
 import {useState} from 'react'
-import {Link,Navigate} from 'react-router-dom'
+import {Link,Navigate,useLocation} from 'react-router-dom'
+import {returnPath} from '../utils/returnPath'
 import {useAuth} from '../auth/context'
 import {AuthFrame} from './AuthFrame'
 export function LoginPage() {
   const {user,loading,error:sessionError,login}=useAuth()
+  const location=useLocation()
   const [error,setError]=useState('')
   const [show,setShow]=useState(false)
   const [busy,setBusy]=useState(false)
-  if(user&&!loading) return <Navigate to="/dashboard" replace/>
+  if(user&&!loading) return <Navigate to={returnPath(location.state?.returnTo)} replace/>
   async function submit(e) {
     e.preventDefault()
     const form=new FormData(e.currentTarget)
