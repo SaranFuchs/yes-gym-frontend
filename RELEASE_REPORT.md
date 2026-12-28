@@ -39,3 +39,10 @@ Production is intentionally blocked by configuration code until the complete rel
 ## Next step
 
 Start a disposable local Mongo replica set using the backend README. Run both repositories' tests, plus the guarded integration command in a normal terminal. Verify transaction/revocation/rate-limit behavior before advancing to profile and multi-gym recording. Do not send credential values in chat.
+
+## Paired implementation commits
+
+- Frontend implementation: d423ddb5b62c4177daaf6a2a64c1c59632706c3c
+- Backend implementation: f3ffb00a1cc1b4bbcd37b482d0eec73194b95a67
+
+Both initial commits created locally on main. Both attempted pushes returned exit 128: Could not resolve host: github.com. Owner can run git push -u origin main within each repository; no remote delivery has been verified.
