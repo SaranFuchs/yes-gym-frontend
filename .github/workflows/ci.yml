@@ -16,4 +16,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npx playwright test --list
       - run: npm audit --audit-level=high

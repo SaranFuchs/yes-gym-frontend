@@ -2,7 +2,7 @@
 
 React + Vite client for the paired Yes Gym API. Uses the owner's approved FitTrack CSS design tokens and responsive page/layout patterns, without trainer roles, public sign-up, demo credentials or coaching screens.
 
-**Implementation milestone 0.6.0 — release candidate.** All Phase 7 application features plus installable PWA manifest/icons, versioned public-only static service worker, offline landing, auth restore/return navigation, responsive and accessibility improvements are implemented. The charts use responsive native SVG because Recharts was inaccessible; physical browser/device checks and production acceptance remain outstanding.
+**Implementation milestone 0.6.0 — release candidate.** All Phase 7 application features plus installable PWA manifest/icons, versioned public-only static service worker, offline landing, auth restore/return navigation, responsive and accessibility improvements are implemented. The charts use responsive native SVG because Recharts was inaccessible; Playwright is now pinned at 1.66.1 for browser acceptance; physical browser/device checks and production acceptance remain outstanding.
 
 The normative requirements package is at [docs/spec-v1.1/README.md](docs/spec-v1.1/README.md).
 

@@ -2,7 +2,11 @@ import {test,expect} from '@playwright/test'
 test('isolated normal login, three gyms, graphs, ZIP, viewport and private-cache boundary',async({page,context},info)=>{
   const email=process.env.YESGYM_E2E_EMAIL,password=process.env.YESGYM_E2E_PASSWORD
   if(!/^e2e-[a-f0-9-]+@example\.test$/.test(email??'')||!password)throw new Error('Run the backend test:e2e fixture wrapper.')
+  const initialLoad=performance.now()
   await page.goto('/login')
+  await expect(page.getByRole('button',{name:'Log in',exact:true})).toBeVisible()
+  await expect(page.getByLabel('Email',{exact:true})).toBeEditable()
+  console.log(info.project.name+': local fresh-context login page usable in '+Math.round(performance.now()-initialLoad)+' ms (not deployed latency).')
   await page.getByLabel('Email',{exact:true}).fill(email)
   await page.getByLabel('Password',{exact:true}).fill(password)
   await page.getByRole('button',{name:'Log in',exact:true}).click()
