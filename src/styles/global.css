@@ -70,3 +70,6 @@ h2 { margin-bottom: .6rem; font-size: 1.45rem; }
 .session-row p { margin:0; }
 @media (max-width:767px) { input,select,textarea { font-size:16px; } }
 @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+fieldset { min-width:0; border:1px solid var(--color-border); padding:1rem; }
+legend { font-weight:800; padding:0 .25rem; }
+.check-label input { flex:0 0 auto; }

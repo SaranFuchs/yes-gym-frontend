@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {Link} from 'react-router-dom'
 import {useAuth} from '../auth/context'
 import {api} from '../api/http'
 import {LoadingState,ErrorState} from '../components/common/States'
@@ -59,6 +60,7 @@ export function SettingsPage(){
     <header className="page-header"><div><h1>Settings</h1><p>Manage your account and preferences.</p></div></header>
     {error&&<ErrorState message={error} onRetry={()=>setAttempt(a=>a+1)}/>}
     {message&&<div className="alert alert-success" role="status">{message}</div>}
+    <Link className="button button-secondary" to="/settings/profile">Fitness profile and targets</Link>
     <div className="two-column">
       <section className="card"><h2>Account</h2><form className="form-stack" onSubmit={e=>update(e,'/me/account')} key={account.version}>
         <label>Name<input name="name" required maxLength={100} defaultValue={account.name}/></label>

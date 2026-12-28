@@ -46,3 +46,16 @@ Start a disposable local Mongo replica set using the backend README. Run both re
 - Backend implementation: f3ffb00a1cc1b4bbcd37b482d0eec73194b95a67
 
 Both initial commits created locally on main. Both attempted pushes returned exit 128: Could not resolve host: github.com. Owner can run git push -u origin main within each repository; no remote delivery has been verified.
+
+## Checkpoint 0.2.0 — profile and gym plans (28 December 2026)
+
+Owner reported that both initial GitHub pushes succeeded (local tracking branches confirmed). Owner started Docker Desktop, created the isolated MongoDB replica set, initialized yesgym_test, and ran the original integration suite: **2/2 passed**. Verified by owner-provided terminal output: competing invitation verification produces exactly one user; normal login, reset-token one-use behavior, credential revocation and account deletion passed. No real email was used. Mongoose warned that new:true is deprecated; changed to returnDocument:'after' in all updated source.
+
+New work (not yet real-DB accepted):
+- Profile suitability and age gate, initial weight measurement, manual/explicit maintenance review and target events, goal selection and target history, canonical metric values, tracking-history deletion for currently implemented collections. Candidate versions are bound to server-signed input state. A target-accept request includes optional cutSuitabilityConfirmed (transient, not persisted) so the server can independently verify the professional-confirmation gate.
+- Exercise library, weighted/bodyweight/assisted types and conventions, stable IDs, idempotent creation, named gyms, chooser, archive/restore/delete for existing plan data, independent plan snapshots/cycles, shared exercise identity and one-time target copy. Dashboard displays the selected active gym. Workout sessions/drafts, actual cycle completion, histories/progress and export are not implemented and remain gated.
+- React onboarding forms, profile and goal settings, library, gym cards and plan editor (including unit conversion). Recording, nutrition and bodyweight pages remain explicitly incomplete.
+- Account deletion now includes the newly introduced owner-scoped models. Deletion must be extended again when future record and nutrition collections are added.
+- Current UI loads the first 100 exercises/gyms; full pagination and browser/mobile visual acceptance remain outstanding. Owner age-transition CLI, sample account, draft-resume and workout/session lifecycle tests, and full deployment/SMTP acceptance remain outstanding.
+
+**Checks:** On the available Node 26.8.2 runtime, frontend lint/build and 4 unit tests passed; backend lint/build and 21 unit tests passed. New profile/gym integration tests are present but not executed in agent due Docker socket/network sandbox restrictions. Owner must rerun npm run test:db:init to create the additive collection indexes (test data preserved), followed by YESGYM_RUN_INTEGRATION=true npm run test:integration. Do not interpret the earlier two passed account tests as evidence for the new profile/gym routes. No production release authorized.
