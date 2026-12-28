@@ -6,11 +6,12 @@ import {AppLayout} from './layouts/AppLayout'
 import {LoginPage} from './pages/LoginPage'
 import {InvitePage} from './pages/InvitePage'
 import {SettingsPage} from './pages/SettingsPage'
-import {NotFoundPage,PendingPage} from './pages/DevelopmentPages'
+import {NotFoundPage} from './pages/DevelopmentPages'
 import {ForgotPasswordPage,VerifyEmailPage,ResetPasswordPage} from './pages/RecoveryPages'
 import {ProfilePage} from './pages/ProfilePage'
 import {GymChooser,GymPlanPage,PlanPage,ExerciseLibraryPage,DashboardPage} from './pages/GymPages'
 import {WorkoutRecordPage,WorkoutHistoryPage,WorkoutEditPage} from './pages/WorkoutPages'
+import {NutritionPage,BodyweightPage} from './pages/TrackingPages'
 const router=createBrowserRouter(createRoutesFromElements(<>
     <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="/login" element={<LoginPage/>}/>
@@ -36,8 +37,8 @@ const router=createBrowserRouter(createRoutesFromElements(<>
         <Route path="/workout/:gymId/record" element={<WorkoutRecordPage/>}/>
         <Route path="/workout/:gymId/history" element={<WorkoutHistoryPage/>}/>
         <Route path="/workout/:gymId/history/:sessionId/edit" element={<WorkoutEditPage/>}/>
-        <Route path="/nutrition/*" element={<PendingPage title="Nutrition" capability="nutrition"/>}/>
-        <Route path="/bodyweight" element={<PendingPage title="Bodyweight" capability="bodyweight"/>}/>
+        <Route path="/nutrition/*" element={<NutritionPage/>}/>
+        <Route path="/bodyweight" element={<BodyweightPage/>}/>
       </Route>
     </Route></Route>
     <Route path="*" element={<NotFoundPage/>}/>

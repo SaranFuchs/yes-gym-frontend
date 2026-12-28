@@ -2,7 +2,7 @@
 
 React + Vite client for the paired Yes Gym API. Uses the owner's approved FitTrack CSS design tokens and responsive page/layout patterns, without trainer roles, public sign-up, demo credentials or coaching screens.
 
-**Implementation milestone 0.3.0 — not a complete application.** Account and profile onboarding, exercise library, gym selection, plan editing, workout drafts, pending edit recovery, cycle completion and gym history are connected to the backend. Progress graphs, nutrition, bodyweight and production acceptance remain incomplete.
+**Implementation milestone 0.4.0 — not a complete application.** Account, profile, gym/workout recording and history, adult-gated food logs/templates/completion, and bodyweight logging/history are connected to the backend. Progress charts, export and production acceptance remain incomplete. The existing sample user uses normal login.
 
 The normative requirements package is at [docs/spec-v1.1/README.md](docs/spec-v1.1/README.md).
 

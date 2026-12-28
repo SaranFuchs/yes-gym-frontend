@@ -105,7 +105,7 @@ function ProfileForm({initial,onboarding}){
         {tracked&&<>
           <label>Height ({units==='imperial'?'in':'cm'})<input key={'height-'+units} name="height" type="number" inputMode="decimal" min={units==='imperial'?39.38:100} max={units==='imperial'?98.42:250} step="any" defaultValue={fromCm(profile.profile?.heightCm,units)} required/></label>
           {!saved&&<label>Initial weight ({loadUnit(units)})<input key={'weight-'+units} name="weight" type="number" inputMode="decimal" min={units==='imperial'?66.14:30} max={units==='imperial'?771.61:350} step="any" required/></label>}
-          {saved&&profile.latestWeight&&<p>Latest measurement: {fromKg(profile.latestWeight.weightKg,units)} {loadUnit(units)} · {profile.latestWeight.logDate}</p>}
+          {saved&&profile.latestWeight&&<p>Latest measurement: {Number(fromKg(profile.latestWeight.weightKg,units)).toFixed(1)} {loadUnit(units)} · {profile.latestWeight.logDate}</p>}{saved&&profile.capabilities.bodyweight&&<Link to="/bodyweight">Manage bodyweight measurements</Link>}
           <label>Sex parameter for maintenance estimate<select name="sexParameter" defaultValue={profile.profile?.sexParameter??''}><option value="">Skip / unsure</option><option value="male">Male</option><option value="female">Female</option></select></label>
           <label>Activity level<select name="activityLevel" defaultValue={profile.profile?.activityLevel??''} required><option value="">Choose activity</option><option value="sedentary">Sedentary</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="very_active">Very active</option><option value="extra_active">Extra active</option></select></label>
         </>}
